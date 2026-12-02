@@ -1,66 +1,83 @@
-# Что ты сейчас сказал?
+<p align="center">
+  <img src="docs/media/cover.png" alt="WhoSaidThat — Что ты сейчас сказал? Викторина по переписке Telegram" width="100%">
+</p>
 
-Викторина на React и ASP.NET Core. В «Классике» игрок угадывает автора текстовой цитаты, а в «Голосовых и кружках» работает с расшифровками. Если у цитаты есть подтверждённый источник, после ответа открывается фрагмент переписки из Telegram. Можно продолжить сохранённую партию или переиграть её с прежним порядком вопросов и ответов.
+<p align="center">
+  Угадай, кто выдал эту фразу. После ответа прочитай соседние реплики или послушай оригинал.
+</p>
 
-## Запуск демонстрации
+<p align="center">
+  <a href="#быстрый-старт">Запустить демо</a> ·
+  <a href="#как-устроен-проект">Открыть код</a> ·
+  <a href="https://github.com/Modi663/TelegramTranscriber">Транскрибатор Telegram</a>
+</p>
 
-Нужны .NET SDK 10 и Node.js 20 или 22. Профиль `Demo` использует вымышленные цитаты из репозитория. После запуска страница доступна по адресу `http://127.0.0.1:8766`.
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-7647d8?logo=react&amp;logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/ASP.NET_Core-10-493168?logo=dotnet&amp;logoColor=white" alt="ASP.NET Core 10">
+  <img src="https://img.shields.io/badge/SQLite-%D0%BB%D0%BE%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE-dff69b?logo=sqlite&amp;logoColor=1b1426" alt="Локальная SQLite">
+</p>
+
+![Экран викторины на вымышленных цитатах](docs/media/demo.png)
+
+## Как играется
+
+- **Классика** собирает партии из текстовых цитат. В режиме **Голосовые и кружки** автор угадывается по расшифровке.
+- После ответа игра показывает исходное сообщение и соседние реплики, если цитата привязана к архиву. Аудио и видео запускаются по нажатию.
+- Партии на 25, 50, 100 вопросов или весь набор сохраняются в браузере. Можно продолжить с того же места, переиграть ту же партию или удалить историю попыток.
+
+<details>
+  <summary>Посмотреть пример контекста после ответа</summary>
+  <br>
+  <img src="docs/media/context.png" alt="Вымышленная переписка Telegram с выделенной исходной репликой" width="100%">
+</details>
+
+## Быстрый старт
+
+Понадобятся **.NET 10 SDK** и **Node.js 20 или 22**. Профиль `Demo` запускает игру на вымышленных цитатах из репозитория.
 
 ```powershell
+git clone https://github.com/Modi663/WhoSaidThat.git
+cd WhoSaidThat
 dotnet run --project src/Backend --launch-profile Demo
 ```
 
-В Visual Studio 2026 с компонентом «ASP.NET и веб-разработка» откройте `WhatDidYouJustSay.slnx`, выберите `WhatDidYouJustSay.Server` как запускаемый проект и запустите профиль `Demo` клавишей F5. [Документация Microsoft](https://learn.microsoft.com/visualstudio/javascript/tutorial-asp-net-core-with-react?view=visualstudio)
+Открой [127.0.0.1:8766](http://127.0.0.1:8766). Для запуска из Visual Studio 2026 открой [решение](WhatDidYouJustSay.slnx), выбери серверный проект и профиль **Demo**.
 
-Сервер обслуживает готовую сборку интерфейса. Для разработки с быстрым обновлением через Vite оставьте сервер `Demo` запущенным и выполните команды в другом терминале. Vite откроется на `http://127.0.0.1:5173` и отправит запросы API на демонстрационный сервер.
+Для работы с интерфейсом оставь сервер запущенным и открой Vite по адресу `http://127.0.0.1:5173`.
 
 ```powershell
 npm --prefix src/Frontend ci
 npm --prefix src/Frontend run dev
 ```
 
-## Структура решения
+## Как устроен проект
 
-| Проект | Назначение |
+| Где | Что там |
 | --- | --- |
-| [Backend](src/Backend/WhatDidYouJustSay.Server.csproj) | ASP.NET Core, проверка ответов, прогресс голосовых и выдача контекста |
-| [Frontend](src/Frontend/WhatDidYouJustSay.Frontend.esproj) | React и Vite, интерфейс игры и сохранение партий в браузере |
-| [Backend tests](tests/Backend/WhatDidYouJustSay.Tests.csproj) | MSTest, отдельный тестовый проект в Test Explorer |
-| [Transcription tools](tools/transcription) | Подготовка расшифровок и материалов для редактора отдельными командами |
+| [`src/Frontend`](src/Frontend) | React, стили, правила партии и сохранения IndexedDB |
+| [`src/Backend`](src/Backend) | ASP.NET Core, проверка ответов, контекст Telegram и прогресс голосовых |
+| [`tests/Backend`](tests/Backend) | MSTest для Test Explorer и `dotnet test` |
+| [`tools/transcription`](tools/transcription) | Индексация экспорта и локальная подготовка расшифровок |
 
-Компоненты и стили лежат в [`src/Frontend/src`](src/Frontend/src). Обработчики HTTP находятся в [`src/Backend/Hosting`](src/Backend/Hosting), проверка ответов — в [`src/Backend/Questions`](src/Backend/Questions), отображаемая переписка и вложения — в [`src/Backend/Archive`](src/Backend/Archive).
+Сервер отдаёт интерфейс и API с одного локального адреса. До ответа клиент получает текст и варианты. После ответа подписанный токен открывает подтверждённый фрагмент переписки. Подробности — в [описании архитектуры](docs/architecture.md).
 
-## Сборка и тесты
+## Свой чат
 
-```powershell
-dotnet build WhatDidYouJustSay.slnx
-dotnet test WhatDidYouJustSay.slnx
+Подготовь JSON-банк в [формате примера](examples/demo-questions.json) и укажи его путь в `Quiz__Questions`. `Quiz__VoiceQuestions` подключает банк голосовых и кружков, `Quiz__Index` — SQLite-индекс для просмотра оригиналов. Запусти профиль `WhatDidYouJustSay`.
 
-npm --prefix src/Frontend ci
-npm --prefix src/Frontend test
-npm --prefix src/Frontend exec -- playwright install chromium
-npm --prefix src/Frontend run test:browser
-```
+Архивы, расшифровки и прогресс хранятся локально. Для выгрузки двух компактных JSON из Telegram Desktop можно использовать отдельный [TelegramTranscriber](https://github.com/Modi663/TelegramTranscriber). Для контекста в игре нужен индекс из [инструментов проекта](tools/transcription/README.md).
 
-В Visual Studio серверные тесты доступны в Test Explorer после сборки решения.
+<details>
+  <summary>Команды сборки и тестов</summary>
 
-Тесты инструментов расшифровки запускаются отдельно.
+  ```powershell
+  dotnet build WhatDidYouJustSay.slnx
+  dotnet test WhatDidYouJustSay.slnx
+  npm --prefix src/Frontend test
+  npm --prefix src/Frontend exec -- playwright install chromium
+  npm --prefix src/Frontend run test:browser
+  python -B -m unittest discover -s tools/transcription/tests
+  ```
 
-```powershell
-python -B -m unittest discover -s tools/transcription/tests
-```
-
-## Свои локальные данные
-
-Запускайте профиль `WhatDidYouJustSay` с нужными переменными окружения. Для запуска со своим набором задайте `Quiz__Questions`. Дополнительные параметры подключают режим голосовых, индекс Telegram и озвучку.
-
-| Переменная | Назначение |
-| --- | --- |
-| `Quiz__Questions` | JSON с текстовыми цитатами |
-| `Quiz__VoiceQuestions` | JSON с подготовленными вопросами из голосовых и видеосообщений |
-| `Quiz__Index` | SQLite-индекс Telegram для контекста и ссылок на вложения |
-| `Quiz__State` | Каталог состояния сервера и прогресса голосовых |
-| `Quiz__Port` | Порт локального сервера |
-| `Quiz__NarrationClips`, `Quiz__NarrationWorker` | Дополнительные источники синтезированной озвучки |
-
-Храните свои наборы, вложения и состояние сервера вне публичного дерева проекта. Расшифровка запускается отдельно от игры. [Архитектура](docs/architecture.md)
+</details>
