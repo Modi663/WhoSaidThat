@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <PropertyGroup>
+    <StartupCommand>npm run dev</StartupCommand>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)/dist</BuildOutputFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrontendInput Include="src/**/*;index.html;vite.config.js;package.json;package-lock.json" />
+  </ItemGroup>
+
+  <Target Name="InstallLockedDependencies" Inputs="package.json;package-lock.json"
+          Outputs="node_modules/.package-lock.json">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm ci --no-audit --no-fund" />
+  </Target>
+
+  <Target Name="BuildQuizAssets" BeforeTargets="Build" DependsOnTargets="InstallLockedDependencies"
+          Condition="'$(DesignTimeBuild)' != 'true' And '$(BuildFrontend)' != 'false'"
+          Inputs="@(FrontendInput)" Outputs="dist/index.html">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run build" />
+  </Target>
+</Project>

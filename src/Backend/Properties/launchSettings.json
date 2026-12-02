@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "WhatDidYouJustSay": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "",
+      "applicationUrl": "http://127.0.0.1:8765",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "Demo": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "",
+      "applicationUrl": "http://127.0.0.1:8766",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Quiz__Port": "8766",
+        "Quiz__Questions": "examples/demo-questions.json",
+        "Quiz__VoiceQuestions": "examples/demo-voice-not-configured.json",
+        "Quiz__Index": "examples/demo-index-not-configured.sqlite",
+        "Quiz__State": "data/demo-runtime",
+        "Quiz__NarrationClips": "examples/demo-clips-not-configured.json",
+        "Quiz__NarrationWorker": "examples/demo-narration-not-configured.py"
+      }
+    }
+  }
+}

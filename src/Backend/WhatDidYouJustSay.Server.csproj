@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <FrontendDist>$(MSBuildProjectDirectory)/../Frontend/dist/</FrontendDist>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <ProjectReference Include="../Frontend/WhatDidYouJustSay.Frontend.esproj"
+                      ReferenceOutputAssembly="false" Private="false"
+                      Condition="'$(BuildFrontend)' != 'false'" />
+    <None Update="Narration/voice.py" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="PublishQuizFrontend" AfterTargets="ComputeFilesToPublish" Condition="'$(BuildFrontend)' != 'false'">
+    <ItemGroup>
+      <QuizAsset Include="$(FrontendDist)**/*" />
+      <ResolvedFileToPublish Include="@(QuizAsset)">
+        <RelativePath>dist/%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>

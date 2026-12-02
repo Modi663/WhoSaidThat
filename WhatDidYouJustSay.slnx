@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="src/Backend/WhatDidYouJustSay.Server.csproj" DefaultStartup="true" />
+  <Project Path="src/Frontend/WhatDidYouJustSay.Frontend.esproj" Type="54a90642-561a-4bb1-a94e-469adee60c69">
+    <Build />
+  </Project>
+  <Project Path="tests/Backend/WhatDidYouJustSay.Tests.csproj" />
+  <Folder Name="/Docs/">
+    <File Path="README.md" />
+    <File Path="docs/architecture.md" />
+  </Folder>
+</Solution>
